@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Test coverage
+coverage/
+
+# Generated waveform cache
+cache/
+
+# Audio files
+*.mp3
+*.wav
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
