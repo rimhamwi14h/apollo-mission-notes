@@ -1,44 +1,92 @@
-import { useState, useEffect } from 'react'
-import './App.css'
+import { useEffect, useState } from 'react';
+import type { Recording } from './types/recording';
+import './App.css';
 
 function App() {
-  const [message, setMessage] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [recordings, setRecordings] = useState<Recording[]>([]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    async function checkBackend() {
+    async function fetchRecordings() {
       try {
-        const response = await fetch('/api/health')
+        const response = await fetch('/api/recordings');
 
         if (!response.ok) {
-          throw new Error('Backend request failed')
+          throw new Error('Failed to retrieve recordings');
         }
 
-        const data = await response.text()
-        setMessage(data)
+        const data: Recording[] = await response.json();
+
+        setRecordings(data);
+
+        if (data.length > 0) {
+          setSelectedId(data[0].id);
+        }
       } catch {
-        setError('Unable to connect to the backend')
+        setError('Unable to load recordings');
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     }
 
-    checkBackend()
-  }, [])
+    fetchRecordings();
+  }, []);
+
+  const selectedRecording = recordings.find(
+    (recording) => recording.id === selectedId
+  );
 
   return (
     <main>
       <h1>Apollo Mission Notes</h1>
-      <p>Explore and annotate Apollo 11 recordings.</p>
+      <p>Explore and annotate Apollo 11 audio recordings.</p>
 
-      <h2>Backend status</h2>
+      {loading && <p>Loading recordings...</p>}
 
-      {loading && <p>Connecting to backend...</p>}
-      {error && <p>{error}</p>}
-      {message && <p>{message}</p>}
+      {error && <p role="alert">{error}</p>}
+
+      {!loading && !error && recordings.length === 0 && (
+        <p>No recordings available.</p>
+      )}
+
+      {recordings.length > 0 && (
+        <>
+          <label htmlFor="recording">Select a recording</label>
+
+          <select
+            id="recording"
+            value={selectedId ?? ''}
+            onChange={(event) =>
+              setSelectedId(Number(event.target.value))
+            }
+          >
+            {recordings.map((recording) => (
+              <option key={recording.id} value={recording.id}>
+                {recording.title}
+              </option>
+            ))}
+          </select>
+
+          {selectedRecording && (
+            <section>
+              <h2>{selectedRecording.title}</h2>
+
+              <audio
+                key={selectedRecording.id}
+                src={selectedRecording.audioUrl}
+                controls
+                preload="metadata"
+                onError={() => setError('Unable to play this audio')}
+                onCanPlay={() => setError('')}
+              />
+            </section>
+          )}
+        </>
+      )}
     </main>
-  )
+  );
 }
 
-export default App
+export default App;

@@ -27,3 +27,9 @@ cache/
 Thumbs.db
 # Generated Prisma Client
 backend/src/generated/prisma/1
+
+# Optional AI agent configuration
+backend/.agents/
+backend/.claude/
+backend/.windsurf/
+backend/skills-lock.json
