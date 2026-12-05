@@ -25,3 +25,5 @@ cache/
 # Operating system files
 .DS_Store
 Thumbs.db
+# Generated Prisma Client
+backend/src/generated/prisma/1

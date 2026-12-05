@@ -1,0 +1,35 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Recording {
+  id         Int       @id @default(autoincrement())
+  title      String
+  audioUrl   String    @unique
+  duration   Float
+  recordedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  annotations Annotation[]
+}
+
+model Annotation {
+  id          Int      @id @default(autoincrement())
+  recordingId Int
+  title       String
+  comment     String
+  startTime   Float
+  endTime     Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  recording Recording @relation(fields: [recordingId], references: [id])
+
+  @@index([recordingId, startTime])
+}
