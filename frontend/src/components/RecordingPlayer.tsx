@@ -136,6 +136,53 @@ export default function RecordingPlayer({
     setZoom(value);
     wsRef.current?.zoom(value);
   }
+  function skipQuietSection() {
+  if (!waveform || !audioRef.current) return;
+
+  const peaks = waveform.peaks[0];
+  const windowDuration = 0.05;
+  const threshold = 0.03;
+
+  let index = Math.floor(
+    audioRef.current.currentTime / windowDuration
+  ) * 2;
+
+  function amplitude(i: number) {
+    return Math.max(
+      Math.abs(peaks[i]),
+      Math.abs(peaks[i + 1])
+    );
+  }
+
+  if (index >= peaks.length - 1) return;
+
+  if (amplitude(index) >= threshold) {
+    setStatus('Current section is not quiet');
+    return;
+  }
+
+  while (
+    index < peaks.length - 1 &&
+    amplitude(index) < threshold
+  ) {
+    index += 2;
+  }
+
+  if (index >= peaks.length - 1) {
+    setStatus('No further active audio found');
+    return;
+  }
+
+  const nextTime = (index / 2) * windowDuration;
+
+  if (ready && wsRef.current) {
+    wsRef.current.setTime(nextTime);
+  } else {
+    audioRef.current.currentTime = nextTime;
+  }
+
+  setStatus('Skipped to next active audio section');
+}
 
   return (
     <section>
@@ -177,6 +224,12 @@ export default function RecordingPlayer({
         <option value={10}>High zoom</option>
         <option value={20}>Detailed zoom</option>
       </select>
+      <button
+       onClick={skipQuietSection}
+       disabled={!waveform}
+       >
+       Skip quiet section
+      </button>
       <Annotations
        recordingId={recording.id}
        audioRef={audioRef}
