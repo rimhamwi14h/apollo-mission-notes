@@ -16,17 +16,20 @@ export function generateWaveform(audioUrl: string) {
     let totalSamples = 0;
     let remaining = Buffer.alloc(0);
 
-    const ffmpeg = spawn('ffmpeg', [
-      '-nostdin',
-      '-v', 'error',
-      '-i', audioUrl,
-      '-vn',
-      '-ac', '1',
-      '-ar', String(sampleRate),
-      '-f', 's16le',
-      '-acodec', 'pcm_s16le',
-      'pipe:1',
-    ]);
+   const ffmpeg = spawn('ffmpeg', [
+  '-nostdin',
+  '-v', 'error',
+  '-progress', 'pipe:2',
+  '-stats_period', '5',
+  '-nostats',
+  '-i', audioUrl,
+  '-vn',
+  '-ac', '1',
+  '-ar', String(sampleRate),
+  '-f', 's16le',
+  '-acodec', 'pcm_s16le',
+  'pipe:1',
+]);
 
     ffmpeg.stdout.on('data', (chunk: Buffer) => {
       const buffer = Buffer.concat([remaining, chunk]);
@@ -57,9 +60,9 @@ export function generateWaveform(audioUrl: string) {
       remaining = buffer.subarray(i);
     });
 
-    ffmpeg.stderr.on('data', (data) => {
-      console.error(data.toString());
-    });
+ffmpeg.stderr.on('data', (data) => {
+  console.log(data.toString());
+});
 
     ffmpeg.on('error', reject);
 
