@@ -30,8 +30,8 @@ export class RecordingsService {
     }
 
     const match = audioUrl.match(
-      /^https:\/\/archive\.org\/download\/Apollo11Audio\/([A-Za-z0-9_-]+)\.mp3$/
-    );
+  /^https:\/\/archive\.org\/download\/Apollo11Audio\/([A-Za-z0-9_-]+)\.(mp3|wav)$/i
+   );
 
     if (!match) {
       throw new BadRequestException(

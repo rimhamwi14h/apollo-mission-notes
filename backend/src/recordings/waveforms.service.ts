@@ -40,18 +40,18 @@ export class WaveformsService {
       throw new NotFoundException('Recording not found');
     }
 
-    const match = recording.audioUrl.match(
-      /^https:\/\/archive\.org\/download\/Apollo11Audio\/([A-Za-z0-9_-]+)\.mp3$/
-    );
+   const match = recording.audioUrl.match(
+  /^https:\/\/archive\.org\/download\/Apollo11Audio\/([A-Za-z0-9_-]+)\.(mp3|wav)$/i
+);
 
     if (!match) {
       throw new BadRequestException('Unsupported audio source');
     }
 
-    const cachePath = join(
-      this.cacheDirectory,
-      `${match[1]}.peaks.json`
-    );
+  const cachePath = join(
+  this.cacheDirectory,
+  `${match[1]}.${match[2].toLowerCase()}.peaks.json`
+);
 
     return { recording, cachePath };
   }

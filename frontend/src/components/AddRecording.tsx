@@ -69,11 +69,10 @@ export default function AddRecording({ onAdded }: Props) {
       );
 
       const validUrl =
-        /^https:\/\/archive\.org\/download\/Apollo11Audio\/[A-Za-z0-9_-]+\.mp3$/;
-
+  /^https:\/\/archive\.org\/download\/Apollo11Audio\/[A-Za-z0-9_-]+\.(mp3|wav)$/i;
       if (!validUrl.test(url)) {
         throw new Error(
-          'Please enter a direct Apollo 11 MP3 link'
+          'Please enter a direct Apollo 11 MP3 or WAV link'
         );
       }
 
