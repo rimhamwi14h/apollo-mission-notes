@@ -1,0 +1,11 @@
+{
+  "name": "apollo-mission-notes",
+  "private": true,
+  "scripts": {
+    "setup": "npm ci --prefix backend && npm ci --prefix frontend",
+    "start": "node scripts/prepare-env.mjs && docker compose up -d --wait db && npm --prefix backend run db:prepare && concurrently -k -n API,WEB \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
