@@ -122,3 +122,49 @@ button:disabled {
 [role="alert"] {
   color: #dc2626;
 }
+.silence-control {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 20px 0;
+}
+
+.silence-control h3 {
+  margin-top: 0;
+}
+
+.silence-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.silence-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #2563eb;
+}
+
+.silence-control small {
+  color: #64748b;
+}
+.annotations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.export-button {
+  background: #15803d;
+  color: white;
+}
+
+.export-button:hover:not(:disabled) {
+  background: #166534;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { detectSilence } from '../utils/silence';
 import WaveSurfer from 'wavesurfer.js';
 import type { Recording } from '../types/recording';
 import Annotations from './Annotations';
@@ -30,7 +31,8 @@ export default function RecordingPlayer({
   const [attempt, setAttempt] = useState(0);
 
   const endpoint = `/api/recordings/${recording.id}/peaks`;
-
+  const [autoSkipSilence, setAutoSkipSilence] = useState(false);
+const [silenceCount, setSilenceCount] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
@@ -183,7 +185,61 @@ export default function RecordingPlayer({
 
   setStatus('Skipped to next active audio section');
 }
+useEffect(() => {
+  const audio = audioRef.current;
 
+  if (!waveform || !audio) return;
+
+  const ranges = detectSilence(
+    waveform.peaks[0],
+    0.03,
+    2
+  );
+
+  setSilenceCount(ranges.length);
+
+  if (!autoSkipSilence) return;
+
+  function handleTimeUpdate() {
+    if (!audio || audio.paused || audio.seeking) {
+      return;
+    }
+
+    const currentTime = audio.currentTime;
+
+    const silence = ranges.find(
+      (range) =>
+        currentTime >= range.start + 0.2 &&
+        currentTime < range.end - 0.2
+    );
+
+    if (silence) {
+      const target = Math.min(
+        silence.end - 0.2,
+        audio.duration
+      );
+
+      if (
+        Number.isFinite(target) &&
+        target > currentTime + 0.05
+      ) {
+        audio.currentTime = target;
+      }
+    }
+  }
+
+  audio.addEventListener(
+    'timeupdate',
+    handleTimeUpdate
+  );
+
+  return () => {
+    audio.removeEventListener(
+      'timeupdate',
+      handleTimeUpdate
+    );
+  };
+}, [waveform, autoSkipSilence]);
   return (
     <section>
       <h2>{recording.title}</h2>
@@ -230,13 +286,41 @@ export default function RecordingPlayer({
        >
        Skip quiet section
       </button>
+      <div className="silence-control">
+  <h3>Smart playback</h3>
+
+  <label className="silence-toggle">
+    <input
+      type="checkbox"
+      checked={autoSkipSilence}
+      disabled={!waveform}
+      onChange={(event) =>
+        setAutoSkipSilence(event.target.checked)
+      }
+    />
+
+    Automatically skip silence
+  </label>
+
+  {waveform && (
+    <p>
+      {silenceCount} quiet sections detected
+    </p>
+  )}
+
+  <small>
+    Skip quiet sections while preserving the original
+    recording and annotation timestamps.
+  </small>
+</div>
       <Annotations
-       recordingId={recording.id}
-       audioRef={audioRef}
-       onSeek={(time) => {
-       if (ready && wsRef.current) {
+  recordingId={recording.id}
+  recordingTitle={recording.title}
+  audioRef={audioRef}
+  onSeek={(time) => {
+    if (ready && wsRef.current) {
       wsRef.current.setTime(time);
-     } else if (audioRef.current) {
+    } else if (audioRef.current) {
       audioRef.current.currentTime = time;
     }
   }}

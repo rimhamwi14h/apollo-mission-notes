@@ -15,6 +15,7 @@ interface Annotation {
 
 interface Props {
   recordingId: number;
+  recordingTitle: string;
   audioRef: RefObject<HTMLAudioElement | null>;
   onSeek: (time: number) => void;
 }
@@ -31,9 +32,10 @@ function formatTime(seconds: number) {
 
 export default function Annotations({
   recordingId,
+  recordingTitle,
   audioRef,
   onSeek,
-}: Props) {
+}: Props)  {
   const [annotations, setAnnotations] =
     useState<Annotation[]>([]);
 
@@ -176,6 +178,58 @@ export default function Annotations({
       setError('Cannot delete annotation');
     }
   }
+  function exportAnnotations() {
+  if (annotations.length === 0) return;
+
+  function escapeCSV(value: string) {
+    // Prevent spreadsheet formula injection
+    const safeValue = /^[\s]*[=+\-@]|^[\t\r\n]/.test(value)
+      ? "'" + value
+      : value;
+
+    return `"${safeValue.replace(/"/g, '""')}"`;
+  }
+
+  const headers = [
+    'Recording',
+    'Title',
+    'Start Time',
+    'End Time',
+    'Comment',
+  ];
+
+  const rows = annotations.map((annotation) => [
+    recordingTitle,
+    annotation.title,
+    formatTime(annotation.startTime),
+    annotation.endTime !== null
+      ? formatTime(annotation.endTime)
+      : '',
+    annotation.comment,
+  ]);
+
+  const csvContent = [headers, ...rows]
+    .map((row) => row.map(escapeCSV).join(','))
+    .join('\r\n');
+
+  const blob = new Blob(
+    ['\uFEFF', csvContent],
+    { type: 'text/csv;charset=utf-8;' }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = `apollo-recording-${recordingId}-annotations.csv`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
   return (
     <section>
@@ -239,8 +293,17 @@ export default function Annotations({
 
       {error && <p role="alert">{error}</p>}
 
-      <h3>Saved annotations ({annotations.length})</h3>
+      <div className="annotations-header">
+  <h3>Saved annotations ({annotations.length})</h3>
 
+  <button
+    className="export-button"
+    onClick={exportAnnotations}
+    disabled={annotations.length === 0}
+  >
+    Download annotations (CSV)
+  </button>
+</div>
       {loading && <p>Loading annotations...</p>}
 
       {!loading && annotations.length === 0 && (
