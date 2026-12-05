@@ -28,3 +28,24 @@ audio {
   width: 100%;
   margin-top: 15px;
 }
+.waveform {
+  min-height: 110px;
+  background: #e8eef6;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

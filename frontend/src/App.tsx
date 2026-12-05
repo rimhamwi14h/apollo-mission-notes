@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Recording } from './types/recording';
 import './App.css';
-
+import RecordingPlayer from './components/RecordingPlayer';
 function App() {
   const [recordings, setRecordings] = useState<Recording[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -70,19 +70,11 @@ function App() {
           </select>
 
           {selectedRecording && (
-            <section>
-              <h2>{selectedRecording.title}</h2>
-
-              <audio
-                key={selectedRecording.id}
-                src={selectedRecording.audioUrl}
-                controls
-                preload="metadata"
-                onError={() => setError('Unable to play this audio')}
-                onCanPlay={() => setError('')}
-              />
-            </section>
-          )}
+            <RecordingPlayer
+             key={selectedRecording.id}
+             recording={selectedRecording}
+            />
+        )}
         </>
       )}
     </main>
