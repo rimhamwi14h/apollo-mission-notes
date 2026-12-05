@@ -83,3 +83,42 @@ button:disabled {
   margin: 12px 0;
   overflow-wrap: anywhere;
 }
+.add-recording {
+  background: white;
+  padding: 22px;
+  margin: 24px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.add-recording h2 {
+  margin: 0 0 10px;
+}
+
+.add-recording label {
+  margin-bottom: 0;
+  font-weight: 500;
+}
+
+.add-recording input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.add-recording input:focus {
+  outline: 2px solid #2563eb;
+}
+
+.add-recording button {
+  align-self: flex-start;
+}
+
+[role="alert"] {
+  color: #dc2626;
+}

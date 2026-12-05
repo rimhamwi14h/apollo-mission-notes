@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Recording } from './types/recording';
 import './App.css';
+import AddRecording from './components/AddRecording';
 import RecordingPlayer from './components/RecordingPlayer';
 function App() {
   const [recordings, setRecordings] = useState<Recording[]>([]);
@@ -37,12 +38,27 @@ function App() {
   const selectedRecording = recordings.find(
     (recording) => recording.id === selectedId
   );
+ function handleRecordingAdded(recording: Recording) {
+  setRecordings((previous) => {
+    const exists = previous.some(
+      (item) => item.id === recording.id
+    );
 
+    if (exists) return previous;
+
+    return [...previous, recording].sort(
+      (a, b) => a.title.localeCompare(b.title)
+    );
+  });
+
+  setSelectedId(recording.id);
+  setError('');
+}
   return (
     <main>
       <h1>Apollo Mission Notes</h1>
       <p>Explore and annotate Apollo 11 audio recordings.</p>
-
+      <AddRecording onAdded={handleRecordingAdded} />
       {loading && <p>Loading recordings...</p>}
 
       {error && <p role="alert">{error}</p>}

@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Body,
   Param,
   ParseIntPipe,
   HttpCode,
@@ -20,6 +21,11 @@ export class RecordingsController {
   @Get()
   async findAll() {
     return this.recordingsService.findAll();
+  }
+
+  @Post()
+  async create(@Body() body: unknown) {
+    return this.recordingsService.create(body);
   }
 
   @Get(':id/peaks')
