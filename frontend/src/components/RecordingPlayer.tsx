@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import type { Recording } from '../types/recording';
-
+import Annotations from './Annotations';
 type WaveformData = {
   status: 'ready';
   duration: number;
@@ -177,6 +177,17 @@ export default function RecordingPlayer({
         <option value={10}>High zoom</option>
         <option value={20}>Detailed zoom</option>
       </select>
+      <Annotations
+       recordingId={recording.id}
+       audioRef={audioRef}
+       onSeek={(time) => {
+       if (ready && wsRef.current) {
+      wsRef.current.setTime(time);
+     } else if (audioRef.current) {
+      audioRef.current.currentTime = time;
+    }
+  }}
+/>
     </section>
   );
 }
